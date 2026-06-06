@@ -1,0 +1,53 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      RAG_PDF_DIR: /app/data/pdfs
+      RAG_QDRANT_URL: http://qdrant:6333
+      RAG_OLLAMA_URL: http://ollama:11434
+      RAG_LLM_MODEL: qwen2.5:3b
+    volumes:
+      - ./data/pdfs:/app/data/pdfs
+      - huggingface-cache:/home/appuser/.cache/huggingface
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:0.6.2
+    volumes:
+      - ollama-data:/root/.ollama
+
+  ollama-model:
+    image: curlimages/curl:8.12.1
+    depends_on:
+      ollama:
+        condition: service_started
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        until curl -s http://ollama:11434/api/tags >/dev/null; do sleep 2; done;
+        curl -s http://ollama:11434/api/pull
+        -H 'Content-Type: application/json'
+        -d '{"name":"qwen2.5:3b","stream":false}'
+    restart: "no"
+
+volumes:
+  qdrant-data:
+  ollama-data:
+  huggingface-cache:
+

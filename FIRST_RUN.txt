@@ -1,0 +1,36 @@
+PRIVATE PDF RAG CHATBOT - WINDOWS FIRST RUN
+===========================================
+
+Requirements
+------------
+1. Windows 10 or 11
+2. Python 3.11, 3.12, or 3.13:
+   https://www.python.org/downloads/
+   Select "Add Python to PATH" during installation.
+3. Tesseract OCR for scanned PDFs:
+   https://github.com/UB-Mannheim/tesseract/wiki
+4. Ollama for generated answers:
+   https://ollama.com/download/windows
+
+Setup
+-----
+1. Extract this ZIP to a normal folder.
+2. Double-click SETUP_WINDOWS.bat.
+3. Wait for Python packages to install.
+4. Install and start Ollama, then run:
+
+   ollama pull qwen2.5:3b
+
+5. Double-click START_CHATBOT.bat.
+6. Open http://localhost:8000
+7. Upload PDFs and select "Upload & index".
+
+Notes
+-----
+- The first setup downloads large machine-learning packages.
+- The first query downloads the embedding and reranker models.
+- Without Ollama, retrieval still works and returns extractive excerpts.
+- Without Tesseract, native text PDFs work but scanned pages cannot be read.
+- PDFs, embeddings, and the vector database remain on the local computer.
+- See README.md for Docker, API, CLI, evaluation, and tuning instructions.
+
